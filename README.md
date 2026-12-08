@@ -8,8 +8,10 @@ A clean, responsive Full Stack To-Do application built with **React JS (Vite)**,
 
 ```text
 ├── Backend/                 # Node.js + Express + MongoDB REST API
+│   ├── api/
+│   │   └── index.js         # Vercel serverless entry point
 │   ├── config/
-│   │   └── db.js            # MongoDB connection setup
+│   │   └── db.js            # Cached MongoDB connection setup
 │   ├── controllers/
 │   │   └── taskController.js # CRUD & status controllers
 │   ├── models/
@@ -18,7 +20,8 @@ A clean, responsive Full Stack To-Do application built with **React JS (Vite)**,
 │   │   └── taskRoutes.js    # /api/tasks routes
 │   ├── .env.example         # Sample environment variables
 │   ├── package.json
-│   └── server.js            # Express entry point
+│   ├── server.js            # Express entry point
+│   └── vercel.json          # Vercel serverless routing config
 │
 ├── Frontend/                # React JS + Vite client application
 │   ├── src/
@@ -125,22 +128,27 @@ Open `http://localhost:5173` in your browser.
 
 ---
 
-## Deployment Guide
+## Deployment Guide (Vercel)
 
-### Backend Deployment (Render / Railway)
-1. Push the repository to GitHub.
-2. Create a new **Web Service** on [Render](https://render.com/) (or [Railway](https://railway.app/)) pointing to the `Backend` root directory.
-3. Set Build Command: `npm install`
-4. Set Start Command: `npm start`
+Both `Backend` and `Frontend` are configured to deploy cleanly as separate Vercel projects from the same GitHub repository (giving you both a **Backend API URL** and a **Live Frontend URL**).
+
+### 1. Deploy Backend on Vercel (Serverless Express + MongoDB Atlas)
+1. Ensure your MongoDB Atlas cluster allows network access (`0.0.0.0/0` in Network Access) for Vercel's dynamic IPs.
+2. Push this repository to GitHub.
+3. In [Vercel](https://vercel.com/), click **Add New → Project** and import your repository.
+4. Set **Root Directory** to `Backend` and Framework Preset to **Other**.
 5. Add Environment Variables:
    - `MONGO_URI`: Your MongoDB Atlas connection string
-   - `CORS_ORIGIN`: Your deployed frontend URL (e.g., `https://your-app.vercel.app`)
+   - `CORS_ORIGIN`: `*` initially (then update to your deployed Frontend Vercel URL, e.g. `https://your-todo-frontend.vercel.app`)
+6. Click **Deploy** and copy your Backend URL (e.g. `https://your-todo-backend.vercel.app`).
 
-### Frontend Deployment (Vercel / Netlify)
-1. Import the GitHub repository in [Vercel](https://vercel.com/) or [Netlify](https://www.netlify.com/).
-2. Set **Root Directory** to `Frontend`.
-3. Set Build Command: `npm run build` and Output Directory: `dist`.
-4. Add Environment Variable:
-   - `VITE_API_URL`: `https://your-backend-url.onrender.com/api`
-5. Deploy!
+### 2. Deploy Frontend on Vercel (React + Vite)
+1. In [Vercel](https://vercel.com/), click **Add New → Project** and import the same GitHub repository.
+2. Set **Root Directory** to `Frontend` (Framework Preset: **Vite**).
+3. Add Environment Variable:
+   - `VITE_API_URL`: `https://your-todo-backend.vercel.app/api`
+4. Click **Deploy**!
+5. *(Recommended)* Update `CORS_ORIGIN` in the Backend Vercel project settings to your new Frontend URL and redeploy the Backend.
+
+> **Alternative:** You can also deploy `Backend` on [Render](https://render.com/) / [Railway](https://railway.app/) (`npm install` / `npm start`) and `Frontend` on [Netlify](https://www.netlify.com/).
 

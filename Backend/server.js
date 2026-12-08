@@ -1,8 +1,9 @@
 /**
  * Express Server Entry Point
  * --------------------------
- * Initializes environment configuration, connects to MongoDB, configures
- * middleware (CORS, JSON parsing), mounts API routes, and starts the HTTP server.
+ * Initializes environment configuration, ensures MongoDB connectivity for both
+ * local and Vercel serverless execution, configures middleware (CORS, JSON parsing),
+ * mounts API routes, and starts the HTTP server when executed directly.
  */
 
 const express = require('express');
@@ -11,7 +12,7 @@ const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const taskRoutes = require('./routes/taskRoutes');
 
-// Load environment variables from .env file
+// Load environment variables from .env file (used in local development)
 dotenv.config();
 
 const app = express();
@@ -24,7 +25,7 @@ const allowedOrigins = process.env.CORS_ORIGIN
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g., curl, Postman, server-to-server) or matching origin
+      // Allow requests with no origin (curl, server-to-server) or matching configured origins
       if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
@@ -50,6 +51,20 @@ app.get('/api/health', (req, res) => {
     success: true,
     status: 'ok',
   });
+});
+
+// Ensure MongoDB is connected before handling /api/tasks requests (critical for Vercel serverless)
+app.use('/api/tasks', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error('MongoDB Connection Error:', error.message);
+    res.status(500).json({
+      success: false,
+      message: 'Database connection failed. Please check MONGO_URI configuration.',
+    });
+  }
 });
 
 // Mount task CRUD routes
@@ -82,14 +97,19 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start server only after connecting to MongoDB (unless imported for testing)
+// Start HTTP server only when running directly (skipped on Vercel serverless)
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
-  await connectDB();
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-  });
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error(`Failed to start server: ${error.message}`);
+    process.exit(1);
+  }
 };
 
 if (require.main === module) {
@@ -97,4 +117,3 @@ if (require.main === module) {
 }
 
 module.exports = app;
-

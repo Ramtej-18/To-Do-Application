@@ -2,10 +2,11 @@
  * Task API Service
  * ----------------
  * Centralizes all HTTP requests between the React frontend and the Express REST API.
- * Uses the VITE_API_URL environment variable (defaulting to `/api` for Vite proxy).
+ * Uses VITE_API_URL when defined, falling back to the deployed Vercel backend API URL.
  */
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+const DEFAULT_API_URL = 'https://to-do-application-three-wheat.vercel.app/api';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_API_URL).replace(/\/$/, '');
 
 /**
  * Helper to parse JSON responses and throw meaningful errors for non-2xx responses.
