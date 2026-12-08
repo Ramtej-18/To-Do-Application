@@ -17,16 +17,30 @@ dotenv.config();
 
 const app = express();
 
-// Configure CORS to allow requests from the React frontend (supports comma-separated origins)
-const allowedOrigins = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
-  : ['http://localhost:5173'];
+// Configure CORS to allow requests from local dev and the deployed Vercel frontend
+const defaultOrigins = [
+  'http://localhost:5173',
+  'https://to-do-application-5lgw.vercel.app',
+];
+
+const envOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((origin) =>
+      origin.trim().replace(/\/$/, '')
+    )
+  : [];
+
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
 
 app.use(
   cors({
     origin: (origin, callback) => {
+      const normalizedOrigin = origin ? origin.replace(/\/$/, '') : '';
       // Allow requests with no origin (curl, server-to-server) or matching configured origins
-      if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+      if (
+        !normalizedOrigin ||
+        allowedOrigins.includes('*') ||
+        allowedOrigins.includes(normalizedOrigin)
+      ) {
         return callback(null, true);
       }
       return callback(new Error('Not allowed by CORS'));
