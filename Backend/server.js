@@ -1,0 +1,100 @@
+/**
+ * Express Server Entry Point
+ * --------------------------
+ * Initializes environment configuration, connects to MongoDB, configures
+ * middleware (CORS, JSON parsing), mounts API routes, and starts the HTTP server.
+ */
+
+const express = require('express');
+const cors = require('cors');
+const dotenv = require('dotenv');
+const connectDB = require('./config/db');
+const taskRoutes = require('./routes/taskRoutes');
+
+// Load environment variables from .env file
+dotenv.config();
+
+const app = express();
+
+// Configure CORS to allow requests from the React frontend (supports comma-separated origins)
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
+  : ['http://localhost:5173'];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (e.g., curl, Postman, server-to-server) or matching origin
+      if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  })
+);
+
+// Parse incoming JSON request bodies
+app.use(express.json());
+
+// Health-check endpoint for verifying server availability
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'To-Do Application API is running.',
+  });
+});
+
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    success: true,
+    status: 'ok',
+  });
+});
+
+// Mount task CRUD routes
+app.use('/api/tasks', taskRoutes);
+
+// 404 fallback handler for undefined routes
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `Route not found: ${req.method} ${req.originalUrl}`,
+  });
+});
+
+// Centralized error-handling middleware
+app.use((err, req, res, next) => {
+  console.error('Server Error:', err.message);
+
+  // Handle Mongoose validation errors cleanly
+  if (err.name === 'ValidationError') {
+    const messages = Object.values(err.errors).map((val) => val.message);
+    return res.status(400).json({
+      success: false,
+      message: messages.join(', '),
+    });
+  }
+
+  res.status(err.statusCode || 500).json({
+    success: false,
+    message: err.message || 'Internal Server Error',
+  });
+});
+
+// Start server only after connecting to MongoDB (unless imported for testing)
+const PORT = process.env.PORT || 5000;
+
+const startServer = async () => {
+  await connectDB();
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+};
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;
+
