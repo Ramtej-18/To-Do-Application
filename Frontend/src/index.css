@@ -40,6 +40,7 @@ body {
   color: var(--text-primary);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 /* Centered page wrapper */
@@ -228,6 +229,7 @@ body {
   gap: 6px;
   cursor: pointer;
   flex-shrink: 0;
+  touch-action: manipulation;
   transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
@@ -464,10 +466,32 @@ body {
   font-size: 0.95rem;
 }
 
-/* ---------------- Responsive Mobile Styles ---------------- */
-@media (max-width: 600px) {
+/* ---------------- Responsive Tablet & Mobile Styles ---------------- */
+@media (max-width: 768px) {
   .page-container {
-    padding: 16px 12px;
+    padding: 24px 14px;
+  }
+
+  .todo-header,
+  .card-body {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .col-status,
+  .cell-status {
+    width: 128px;
+  }
+
+  .col-action,
+  .cell-action {
+    width: 92px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-container {
+    padding: 12px 10px 28px;
   }
 
   .todo-card {
@@ -475,32 +499,149 @@ body {
   }
 
   .todo-header {
-    padding: 18px 16px;
+    padding: 16px;
+    gap: 12px;
   }
 
-  .card-body {
-    padding: 18px 16px 20px;
+  .todo-header-left {
+    gap: 12px;
+    width: 100%;
+  }
+
+  .header-icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
   }
 
   .todo-title {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
+    line-height: 1.25;
+  }
+
+  .todo-subtitle {
+    font-size: 0.84rem;
+  }
+
+  .header-badges {
+    width: 100%;
+  }
+
+  .task-count-badge,
+  .task-done-badge {
+    font-size: 0.8rem;
+    padding: 5px 11px;
+  }
+
+  .card-body {
+    padding: 16px;
   }
 
   .task-form {
     padding: 14px;
+    margin-bottom: 18px;
   }
 
   .task-form-row {
     flex-direction: column;
+    gap: 10px;
+  }
+
+  /* 16px font-size prevents automatic zoom on iOS Safari when tapping inputs */
+  .task-input,
+  .edit-task-input {
+    font-size: 1rem;
   }
 
   .add-button {
     width: 100%;
+    height: 44px;
   }
 
-  .task-table th,
+  /* Transform table rows into touch-friendly stacked cards (no horizontal scroll) */
+  .table-wrapper {
+    overflow-x: visible;
+  }
+
+  .task-table,
+  .task-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .task-table thead {
+    display: none;
+  }
+
+  .task-row {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    grid-template-areas:
+      'done task task'
+      'done status action';
+    align-items: center;
+    gap: 10px 10px;
+    padding: 14px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .task-row:last-child {
+    border-bottom: none;
+  }
+
   .task-table td {
-    padding: 10px 10px;
-    font-size: 0.875rem;
+    padding: 0;
+    border-bottom: none;
+    width: auto;
+  }
+
+  .task-table td.cell-done {
+    grid-area: done;
+    align-self: start;
+    padding-top: 2px;
+    text-align: left;
+  }
+
+  .cell-task {
+    grid-area: task;
+    min-width: 0;
+  }
+
+  .cell-status {
+    grid-area: status;
+    justify-self: start;
+  }
+
+  .cell-action {
+    grid-area: action;
+    justify-self: end;
+  }
+
+  /* Larger tap targets for touch screens */
+  .task-checkbox {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    touch-action: manipulation;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    touch-action: manipulation;
+  }
+
+  .edit-task-input {
+    height: 40px;
+  }
+}
+
+@media (max-width: 360px) {
+  .task-row {
+    grid-template-columns: 30px 1fr auto;
+    padding: 12px;
+    gap: 8px;
   }
 }
