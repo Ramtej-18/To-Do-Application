@@ -25,7 +25,7 @@ const connectDB = async () => {
     return cached.conn;
   }
 
-  const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/todo_app';
+  const mongoUri = process.env.MONGO_URI;
 
   if (!cached.promise) {
     cached.promise = mongoose
